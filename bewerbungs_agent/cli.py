@@ -431,7 +431,7 @@ def resolve_attachments(config, directory, extra_dirs=None):
             dirs.sort(key=str.casefold)
             for filename in sorted(filenames, key=str.casefold):
                 path = Path(root) / filename
-                if path.is_file():
+                if not path.is_symlink() and path.is_file():
                     found.append(path.resolve())
         if not found:
             raise ValueError(f'Anhangsordner enthält keine Dateien: {folder}')

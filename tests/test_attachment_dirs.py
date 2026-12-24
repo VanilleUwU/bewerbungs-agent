@@ -18,6 +18,25 @@ class AttachmentDirectoryTest(unittest.TestCase):
             (docs/'neu.txt').write_text('Neuer Anhang',encoding='utf-8')
             self.assertIn(str((docs/'neu.txt').resolve()),cli.resolve_attachments(config,root))
 
+    def test_directory_scan_ignores_file_symlinks(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            folder = root / 'docs'
+            folder.mkdir()
+            outside = root / 'private.txt'
+            outside.write_text('synthetic fixture', encoding='utf-8')
+            try:
+                (folder / 'link.txt').symlink_to(outside)
+            except (OSError, NotImplementedError) as exc:
+                self.skipTest(f'Symlinks not available: {exc}')
+            cv = folder / 'cv.pdf'
+            cv.write_bytes(b'CV')
+            self.assertEqual(cli.resolve_attachments({'attachment_dirs': ['docs']}, root),
+                             [str(cv.resolve())])
+            cv.unlink()
+            with self.assertRaisesRegex(ValueError, 'keine Dateien'):
+                cli.resolve_attachments({'attachment_dirs': ['docs']}, root)
+
     def test_missing_and_empty_directories_fail(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name); (root/'leer').mkdir()

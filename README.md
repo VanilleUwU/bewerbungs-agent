@@ -2,6 +2,37 @@
 
 Eine Python-Terminalanwendung nach dem Pipeline-Prinzip von [ApplyPilot](https://github.com/Pickle-Pixel/ApplyPilot): Stellen der [Jobsuche-API](https://jobsuche.api.bund.dev/) suchen, per OpenAI oder Codex bewerten, persönliche Bewerbungs-E-Mails erstellen und Gmail-Entwürfe anlegen oder versenden. Die Adresssuche prüft die Anzeige, verlinkte Arbeitgeberseiten und bei Bedarf das Web. Portale und Bewerbungsformulare füllt der normale `run` nicht aus.
 
+## Schnellstart
+
+Für Python 3.10+; zunächst im Projektverzeichnis ausführen (Windows PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+bewerbungs-agent --dir "../bewerbungen-lokal" init
+bewerbungs-agent --dir "../bewerbungen-lokal" run --preview --plain --agents 1
+```
+
+Verwende ein separates Profilverzeichnis für Lebenslauf, Anhänge, Konfiguration und Verlauf. Für den gewählten KI-Anbieter muss die Anmeldung bereits eingerichtet sein (siehe Installation unten).
+
+| Modus | Wirkung |
+| --- | --- |
+| `run --preview` | Stellensuche und KI-Textvorschläge, standardmäßig ohne Gmail-Zugriff |
+| `run` | Gmail-Entwürfe anlegen |
+| `run --send` | Bewerbungen ohne weitere Nachfrage tatsächlich versenden |
+
+**Wichtig:** Die Vorschau ist kein Offline-Test: Sie kann Stellen- und Webanfragen ausführen, das Profil an den gewählten KI-Anbieter übermitteln und API-Kosten verursachen. Vor echten Bewerbungen Empfänger, Bewerbungstext und alle Anhänge prüfen. Für Änderungen am Code gibt es separate [lokale Tests und Entwicklungshinweise](CONTRIBUTING.md).
+
+## Inhalt
+
+- [Adresssuche und Passung](#adresssuche-und-passung)
+- [Installation](#installation-windows-powershell)
+- [Gmail einrichten](#gmail-einrichten)
+- [Starten und Modi](#starten)
+- [Interaktiver Codex-Agent](#interaktiver-codex-agent-und-gmail-plugin)
+- [Tests](#tests)
+
 ## Adresssuche und Passung
 
 Mit `"company_research": true` in `config.json` recherchiert der Agent vor dem Bewerbungstext öffentlich zugängliche Informationen zum Arbeitgeber. Er sucht kurze Originaltextstellen mit Quelle und übernimmt sie nur, wenn der Firmenname und der Wortlaut auf der abrufbaren Seite gefunden werden. Die KI kann daraus einen passenden Bezug formulieren; das ist keine Garantie für eine korrekte Firmenzuordnung oder fehlerfreie Aussage. Wenn die Recherche fehlschlägt oder nichts eindeutig belegt ist, wird der Text ohne externe Firmenangaben erstellt. Die Fundstellen erscheinen in der Detailansicht und werden bei Entwürfen und Sendungen im Verlauf gespeichert; `bewerbungs-agent status` zeigt sie an. Für die Suche werden Firmenname und Arbeitsorte übertragen, nicht das Bewerbungsprofil. Die Recherche verursacht zusätzliche Netzwerkanfragen und KI-Aufrufe; mit `"company_research": false` lässt sie sich abschalten.

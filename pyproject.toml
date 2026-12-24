@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 name = "bewerbungs-agent"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["requests>=2.31", "openai>=1.30", "google-api-python-client>=2.100", "google-auth-oauthlib>=1.2", "pypdf>=4", "python-docx>=1.1", "textual>=8,<9"]
+dependencies = ["requests>=2.32.4", "openai>=1.30", "google-api-python-client>=2.100", "google-auth-oauthlib>=1.2", "pypdf>=4", "python-docx>=1.1", "textual>=8,<9"]
 [project.scripts]
 bewerbungs-agent = "bewerbungs_agent.cli:main"
 [tool.setuptools.packages.find]

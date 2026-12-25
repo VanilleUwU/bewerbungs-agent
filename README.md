@@ -80,6 +80,8 @@ Der Befehl versendet keine Bewerbung und keine Anhänge. Bei einem unklaren Netz
 
 Beim OpenAI-Backend wird standardmäßig die **direkte Gmail-API** verwendet. Dafür in der [Google Cloud Console](https://console.cloud.google.com/) ein Projekt erstellen, Gmail API aktivieren, OAuth-Zustimmungsbildschirm konfigurieren und eine OAuth-Client-ID vom Typ **Desktop-App** erstellen. Im Testmodus das verwendete Google-Konto als Testnutzer hinzufügen. Die heruntergeladene JSON-Datei als `credentials.json` neben `config.json` speichern. Beim ersten Gmail-Lauf öffnet sich die Google-Anmeldung im Browser; die Autorisierung wird lokal in `token.json` gespeichert. Diese Dateien und die SQLite-Datenbank enthalten vertrauliche Daten und gehören nicht in Git oder fremde Hände. Die Versandart kann unabhängig vom KI-Anbieter mit `--mail-via codex` oder `--mail-via gmail-api` gewählt werden.
 
+Unter Linux/macOS wird `token.json` beim Speichern atomar durch eine Datei mit Lese- und Schreibrechten nur für den eigenen Benutzer ersetzt. Unter Windows bleiben die vorhandenen Dateiberechtigungen beim Aktualisieren unverändert. Verwende für dein Profil kein freigegebenes Verzeichnis.
+
 ```powershell
 bewerbungs-agent doctor --gmail-api
 ```

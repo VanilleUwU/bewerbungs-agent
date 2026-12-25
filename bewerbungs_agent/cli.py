@@ -341,6 +341,24 @@ def generate(client, config, profile, job, directory=None):
     return result
 
 
+def _save_gmail_token(path, content):
+    if os.name != 'posix':
+        # Replacing an existing Windows file could discard its custom ACL.
+        path.write_text(content, encoding='utf-8')
+        return
+    # A same-directory temporary file is private from creation on POSIX.
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                        prefix='token-', suffix='.json', delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(content)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def gmail_service(directory, config):
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -359,7 +377,7 @@ def gmail_service(directory, config):
         if not path.is_file():
             raise ValueError(f'Google OAuth-Datei fehlt: {path}')
         creds = InstalledAppFlow.from_client_secrets_file(str(path), SCOPES).run_local_server(port=0)
-    token.write_text(creds.to_json(), encoding='utf-8')
+    _save_gmail_token(token, creds.to_json())
     return build('gmail', 'v1', credentials=creds, cache_discovery=False)
 
 

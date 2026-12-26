@@ -14,7 +14,7 @@ bewerbungs-agent --dir "../bewerbungen-lokal" init
 bewerbungs-agent --dir "../bewerbungen-lokal" run --preview --plain --agents 1
 ```
 
-Verwende ein separates Profilverzeichnis für Lebenslauf, Anhänge, Konfiguration und Verlauf. Für den gewählten KI-Anbieter muss die Anmeldung bereits eingerichtet sein (siehe Installation unten).
+Verwende ein separates Profilverzeichnis für Lebenslauf, Anhänge, Konfiguration und Verlauf. Unter Linux und macOS legt `init` eine neue `config.json` nur für den Besitzer les- und schreibbar an. Bestehende Dateien, Verzeichnisrechte und Windows-Zugriffsrechte werden dadurch nicht geändert. Für den gewählten KI-Anbieter muss die Anmeldung bereits eingerichtet sein (siehe Installation unten).
 
 | Modus | Wirkung |
 | --- | --- |

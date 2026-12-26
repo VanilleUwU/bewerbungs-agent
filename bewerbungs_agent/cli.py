@@ -56,7 +56,13 @@ def init(directory):
     if folder:
         resolve_attachments({'attachment_dirs': [folder]}, directory)
         data['attachment_dirs'] = [folder]
-    config.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Create once; on POSIX the profile must be private from its first byte.
+    opener = (lambda path, flags: os.open(path, flags, 0o600)) if os.name == 'posix' else None
+    try:
+        with open(config, 'x', encoding='utf-8', opener=opener) as output:
+            json.dump(data, output, ensure_ascii=False, indent=2)
+    except FileExistsError as exc:
+        raise ValueError(f"{config} existiert bereits; bitte direkt bearbeiten.") from exc
     print(f"Gespeichert: {config}\nAnhänge und weitere Suchen können in config.json ergänzt werden.")
     print("OpenAI: OPENAI_API_KEY setzen und direkte Gmail-API einrichten. Codex: anmelden und Gmail-Plugin verbinden. Siehe README.")
 

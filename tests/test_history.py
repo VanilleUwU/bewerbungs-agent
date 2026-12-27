@@ -1,8 +1,12 @@
 import contextlib
 import io
+import json
+import os
+import stat
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from bewerbungs_agent import cli
 
@@ -40,3 +44,36 @@ class HistoryTest(unittest.TestCase):
             folder=Path(temp)
             with contextlib.redirect_stdout(io.StringIO()): cli.show_history(folder)
             self.assertFalse((folder/'history.sqlite3').exists())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX file modes")
+    def test_run_creates_private_history_and_preserves_existing_permissions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "config.json").write_text(json.dumps({
+                "backend": "codex", "profile": "Synthetic profile", "searches": []
+            }), encoding="utf-8")
+            path = folder / "history.sqlite3"
+            previous = os.umask(0o022)
+            try:
+                with patch.object(cli, "process_jobs"):
+                    cli.run(folder, "preview")
+                    self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
+                    # Explicitly granted access on an existing DB must survive.
+                    path.chmod(0o640)
+                    cli.run(folder, "preview")
+                    self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
+            finally:
+                os.umask(previous)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX symlinks")
+    def test_run_does_not_create_history_through_dangling_link(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "config.json").write_text(json.dumps({
+                "backend": "codex", "profile": "Synthetic profile", "searches": []
+            }), encoding="utf-8")
+            target = folder / "missing.sqlite3"
+            (folder / "history.sqlite3").symlink_to(target)
+            with self.assertRaises(sqlite3.OperationalError):
+                cli.run(folder, "preview")
+            self.assertFalse(target.exists())

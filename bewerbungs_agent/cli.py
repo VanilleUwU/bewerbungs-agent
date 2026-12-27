@@ -587,7 +587,22 @@ def run(directory, mode, backend_override=None, remote_only=False, quereinstieg=
         if event: event({'type':'info','message':summary})
         else: print(summary)
     parallel = agents > 1 or event is not None or config['ego_portals'] or config.get('company_research', False) or config['alle_berufe'] or config['field_search'] or ausbildung
-    db = sqlite3.connect(directory / 'history.sqlite3', check_same_thread=not parallel)
+    history_path = directory / 'history.sqlite3'
+    if os.name == 'posix':
+        # The history stores application texts and recipients. Create it with
+        # private permissions before SQLite writes anything; don't chmod old DBs.
+        try:
+            fd = os.open(history_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
+        # Do not let SQLite silently create another file if the prepared path
+        # vanishes or is a dangling symlink. as_uri escapes '?' and '#' in paths.
+        db = sqlite3.connect(history_path.absolute().as_uri() + '?mode=rw',
+                             uri=True, check_same_thread=not parallel)
+    else:
+        db = sqlite3.connect(history_path, check_same_thread=not parallel)
     try:
         ensure_history_schema(db)
         with ExitStack() as stack:
